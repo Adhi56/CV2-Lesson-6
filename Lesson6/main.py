@@ -1,0 +1,53 @@
+import cv2
+import os
+from PIL import Image
+
+os.chdir('/Users/adhi/Desktop/Open CV/Lesson6/photos')
+path = "/Users/adhi/Desktop/Open CV/Lesson6/photos"
+
+meanwid = 0
+meanheight = 0
+num_of_images = len(os.listdir('.'))  #the dot is the current working directory
+print("Number of images: ",num_of_images)
+
+for file in os.listdir('.'):
+    img = Image.open(os.path.join(path,file))
+    wid,height = img.size
+    meanwid = meanwid + wid
+    meanheight = meanheight+height
+
+meanwid = meanwid//num_of_images
+meanheight = meanheight//num_of_images
+
+print("Mean Width: ",meanwid)
+print("Mean height: ", meanheight)
+
+for file in os.listdir('.'):
+    if file.endswith('.jpg') or file.endswith('.jpeg') or file.endswith('.png'):
+        img = Image.open(os.path.join(path,file))
+        imgResized = img.resize((meanwid, meanheight))
+        imgResized.save(file,'JPEG', quality = 100)
+        print('image has been resized')
+
+def video_generator():
+    video_name = "Myfirstvideo.avi"
+    os.chdir('/Users/adhi/Desktop/Open CV/Lesson6/photos')
+    images = []
+
+    for image in os.listdir('.'):
+        images.append(image)
+
+    frame = cv2.imread(os.path.join(".",images[0]))
+    height,width,layer= frame.shape
+
+    #cv2.VideoWriter(filename, fourcc, fps, frameSize)
+    video = cv2.VideoWriter(video_name,0,1,(width,height))
+
+    for image in images:
+        video.write(cv2.imread(os.path.join(".", image)))
+    
+    cv2.destroyAllWindows()
+    video.release()
+
+video_generator()
+
